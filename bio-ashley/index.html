@@ -164,9 +164,13 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .card .ver { margin-top: 14px; display: inline-flex; align-items: center; gap: 9px; padding: 9px 15px 9px 9px; border-radius: 999px; background: var(--lila); color: var(--uva); font-weight: 800; font-size: 15px; }
 .card .ver i { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: var(--morado); color: #fff; }
 .card .ver svg { width: 10px; height: 10px; margin-left: 2px; }
-.dots { display: flex; justify-content: center; gap: 7px; padding-top: 10px; }
-.dots i { width: 7px; height: 7px; border-radius: 50%; background: #D5CBE8; transition: width .25s ease, background .25s ease; }
-.dots i.on { width: 22px; border-radius: 6px; background: var(--morado); }
+.pista { display: flex; align-items: center; justify-content: center; gap: 18px; padding-top: 10px; }
+.riel { position: relative; width: 132px; height: 6px; border-radius: 6px; background: #D5CBE8; overflow: hidden; }
+.riel i { position: absolute; left: 0; top: 0; width: 20%; height: 100%; border-radius: 6px; background: var(--morado); }
+.paso-b { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: var(--blanco); color: var(--uva); box-shadow: 0 4px 14px rgba(70, 40, 130, .14); }
+.paso-b svg { width: 18px; height: 18px; }
+#ant svg { transform: scaleX(-1); }
+.card .logro { margin: 8px 0 0; font-size: 16px; line-height: 1.4; color: #4B4656; }
 
 /* ---------- cierre ---------- */
 .cierre { position: relative; padding: 64px 0 48px; overflow: hidden;
@@ -354,7 +358,7 @@ dialog .x svg { width: 22px; height: 22px; }
     </div>
     <div class="stories rv" id="stories" aria-label="Historias en vídeo"></div>
     <div class="deck" id="deck" aria-label="Antes y después"></div>
-    <div class="dots" id="dots" aria-hidden="true"></div>
+    <div class="pista"><button type="button" class="paso-b" id="ant" aria-label="Cambio anterior"><svg><use href="#i-arrow"/></svg></button><span class="riel" aria-hidden="true"><i id="riel"></i></span><button type="button" class="paso-b" id="sig" aria-label="Cambio siguiente"><svg><use href="#i-arrow"/></svg></button></div>
   </section>
 
   <section class="cierre" aria-labelledby="cierre-t">
@@ -437,19 +441,37 @@ dialog .x svg { width: 22px; height: 22px; }
   var HIST = [
     { n: 'Sheryl', f: 'sheryl', v: 'd7e63cca-d56e-4578-9704-10cac3c6d63e' },
     { n: 'Daniela', f: 'daniela', v: 'c979e97f-8fec-4751-9b69-2b2d643daab5' },
-    { n: 'Susana', f: 'susana', v: 'de025aee-201c-4b61-82d6-1540281c6c32' },
+    { n: 'Susana Gil', f: 'susana', v: 'de025aee-201c-4b61-82d6-1540281c6c32' },
     { n: 'Ferdaous', f: 'ferdaous', v: 'ec762f5d-4fc9-4ef2-8ec6-a6004a77b013' },
     { n: 'Sindy', f: 'sindy', v: 'e73f10b5-bca1-41bb-8890-0b5571af9185' },
     { n: 'Emma', f: 'emma', v: 'b4758f20-5cdb-4ea7-b585-64686cf06adc' },
     { n: 'Montse', f: 'montse', v: '53d0f902-4c6a-4d24-8abc-67f1806f4223' }
   ];
+  /* q = palabras suyas (con comillas) · t = lo que ha conseguido, contado por Ashley en su Instagram · h = su vídeo */
   var CASOS = [
-    { kg: '17 kilos', when: 'en 4 meses', who: 'Emma', age: '26 años', f: 'emma', q: 'He perdido 17 kg y, sobre todo, he ganado seguridad y amor propio. Vamos a por más.' },
+    { kg: '17 kilos', when: 'en 6 meses', who: 'Emma', age: '26 años', f: 'emma', q: 'He perdido 17 kg y, sobre todo, he ganado seguridad y amor propio. Vamos a por más.' },
+    { kg: '20 kilos', when: 'en 1 año', who: 'Miriam Bel', i: 'miriam', q: 'Bajé 20 kg comiendo lo que me gusta y sin pesar la comida. El gym es ahora mi hobby y mi terapia.' },
+    { kg: '16 kilos', when: 'en 8 meses', who: 'Noelia', age: '27 años', i: 'noelia', t: 'Volvió a ponerse bañador después de años.' },
     { kg: '13 kilos', when: 'en 6 meses', who: 'Sheryl Fernández', f: 'sheryl', q: 'Hacía mucho cardio y no veía ningún resultado. Lo que más me ha cambiado es la cabeza: sí puedo.', h: 0 },
-    { kg: '20 kilos', when: 'en 6 meses', who: 'Miriam Bel', src: 'img/res-miriam.webp', q: 'Bajé 20 kg comiendo lo que me gusta y sin pesar la comida. El gym es ahora mi hobby y mi terapia.' },
-    { kg: '10 kilos', when: 'en 3 meses', who: 'Daniela', age: '20 años', f: 'daniela', q: '10 kg comiendo bien y rico, sin pasar hambre, y aprendiendo a entrenar sin miedo.', h: 1 },
-    { kg: '12 kilos', when: 'menos', who: 'Susana Gil Cuenca', f: 'susana', q: '12 kg menos de forma sana, sin obsesionarme y sin dejar de comer. Ahora me encanto al espejo.', h: 2 },
-    { kg: '8 kilos', when: 'en 6 semanas', who: 'Soledad', age: '46 años', f: 'soledad', q: 'Casi 8 kg menos sin sufrir. Se me nota y los demás también lo notan. Muy feliz.' }
+    { kg: '12 kilos', when: 'en 6 meses', who: 'Susana', age: '52 años', f: 'susana', t: 'Comiendo más y dejando los miedos atrás.' },
+    { kg: '13 kilos', when: 'en 7 meses', who: 'Leyre', age: '25 años', i: 'leyre', t: 'No todo va de perder peso: va de quererse.' },
+    { kg: '10 kilos', when: 'en 4 meses', who: 'Daniela', age: '20 años', f: 'daniela', q: '10 kg comiendo bien y rico, sin pasar hambre, y aprendiendo a entrenar sin miedo.', h: 1 },
+    { kg: '8 kilos', when: 'en 2 meses', who: 'Alba', age: '33 años', i: 'alba', t: 'De la talla 44 a la 40. Adiós a la hinchazón, sin obsesionarse.' },
+    { kg: '10 kilos', when: 'en 10 meses', who: 'Andrea', age: '30 años', i: 'andrea', t: 'Aprendió a comer y dejó de vivirlo con miedo.' },
+    { kg: '8 kilos', when: 'en 3 meses', who: 'Soledad', age: '46 años', f: 'soledad', q: 'Casi 8 kg menos sin sufrir. Se me nota y los demás también lo notan. Muy feliz.' },
+    { kg: '10 kilos', who: 'Melania', i: 'melania', t: 'Y una agilidad que creía perdida.' },
+    { kg: '8 kilos', when: 'en 8 meses', who: 'Irina', i: 'irina', t: 'Mucho más segura de sí misma, con energía y disfrutando del proceso.' },
+    { kg: '6 kilos', when: 'en 45 días', who: 'Amaia', i: 'amaia', t: 'Sin báscula y sin culpa, comiendo lo que más le gusta.' },
+    { who: 'Bea', i: 'bea', t: 'Un cambio que se siente antes de verse.' },
+    { when: 'en 3 meses', who: 'María', i: 'maria', t: 'Su cintura, de vuelta. Sin básculas obsesivas y sin restricción.' },
+    { when: 'en 3 meses', who: 'Sandra', i: 'sandra', t: 'No solo bajó de peso: cambió la forma de su cuerpo entero.' },
+    { who: 'Merce', i: 'merce', t: 'Llevaba meses entrenando sola y estancada. Ahora, menos grasa y más músculo.' },
+    { kg: '4 kilos', who: 'Carlota', i: 'carlota', t: 'No cambió solo el cuerpo: cambió cómo se mira al espejo.' },
+    { who: 'Ferdaous', age: '27 años', i: 'ferdaous', t: 'Pensaba que su cuerpo nunca cambiaría.', h: 3 },
+    { who: 'Noemi', age: '25 años', i: 'noemi', t: 'Recuperando su cuerpo de antes de ser mamá.' },
+    { who: 'Naira', age: '25 años', i: 'naira', t: 'De sedentaria a amar sus hábitos.' },
+    { kg: '4 kilos', who: 'María Isabel', i: 'maria-isabel', t: 'Sin prisas y sin contar los días. Solo constancia.' },
+    { when: 'en 1 mes', who: 'Nuria', i: 'nuria', t: 'No esperó al momento perfecto. Y ya se nota.' }
   ];
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
 
@@ -462,17 +484,16 @@ dialog .x svg { width: 22px; height: 22px; }
   }).join('');
 
   /* ---------- antes y después ---------- */
-  var deck = d.getElementById('deck'), dots = d.getElementById('dots');
+  var deck = d.getElementById('deck'), riel = d.getElementById('riel');
   deck.innerHTML = CASOS.map(function (c) {
-    return '<article class="card"><div class="ph"><img src="' + (c.src || (P + 'res-' + c.f + '.webp')) + '" alt=""' + esc(c.who) + ', antes y después" width="720" height="720" loading="lazy">' +
-      '<span class="kg">' + esc(c.kg) + '</span></div><div class="bd"><div class="res"><span class="who">' + esc(c.who) +
-      (c.age ? ' <small>· ' + esc(c.age) + '</small>' : '') + '</span><span class="when">' + esc(c.when) + '</span></div>' +
-      '<q>' + esc(c.q) + '</q>' +
+    return '<article class="card"><div class="ph"><img src="' + (c.i ? 'img/res-' + c.i + '.webp' : P + 'res-' + c.f + '.webp') + '" alt="' + esc(c.who) + ', antes y después" width="720" height="720" loading="lazy">' +
+      (c.kg ? '<span class="kg">' + esc(c.kg) + '</span>' : '') + '</div><div class="bd"><div class="res"><span class="who">' + esc(c.who) +
+      (c.age ? ' <small>· ' + esc(c.age) + '</small>' : '') + '</span>' + (c.when ? '<span class="when">' + esc(c.when) + '</span>' : '') + '</div>' +
+      (c.q ? '<q>' + esc(c.q) + '</q>' : '<p class="logro">' + esc(c.t) + '</p>') +
       (c.h != null ? '<button class="ver" type="button" data-story="' + c.h + '"><i><svg><use href="#i-play"/></svg></i>Escúchala</button>' : '') +
       '</div></article>';
   }).join('');
-  dots.innerHTML = CASOS.map(function () { return '<i></i>'; }).join('');
-  var cards = [].slice.call(deck.children), dotEls = [].slice.call(dots.children);
+  var cards = [].slice.call(deck.children), actual = 0;
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches, ticking = false;
   function flow() {
     ticking = false;
@@ -486,11 +507,18 @@ dialog .x svg { width: 22px; height: 22px; }
         c.style.opacity = (1 - a * 0.35).toFixed(2);
       }
     });
-    dotEls.forEach(function (x, i) { x.classList.toggle('on', i === best); });
+    actual = best;
+    var fin = deck.scrollWidth - deck.clientWidth;
+    riel.style.left = (fin > 0 ? Math.min(1, Math.max(0, deck.scrollLeft / fin)) * 80 : 0) + '%';
   }
   deck.addEventListener('scroll', function () { if (!ticking) { ticking = true; requestAnimationFrame(flow); } }, { passive: true });
   window.addEventListener('resize', flow);
   flow();
+  function irA(n) { var c = cards[Math.min(cards.length - 1, Math.max(0, n))]; deck.scrollTo({ left: c.offsetLeft - (deck.clientWidth - c.offsetWidth) / 2, behavior: reduce ? 'auto' : 'smooth' }); }
+  var meta = null, metaT = null;
+  function pasa(k) { meta = Math.min(cards.length - 1, Math.max(0, (meta === null ? actual : meta) + k)); irA(meta); clearTimeout(metaT); metaT = setTimeout(function () { meta = null; }, 900); }
+  d.getElementById('ant').addEventListener('click', function () { pasa(-1); });
+  d.getElementById('sig').addEventListener('click', function () { pasa(1); });
 
   /* ---------- aparición ---------- */
   var io = 'IntersectionObserver' in window ? new IntersectionObserver(function (es) {
